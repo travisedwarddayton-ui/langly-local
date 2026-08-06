@@ -40,6 +40,11 @@ class Settings(BaseSettings):
     # There is no sign-in step: the client is seeded with a session for this
     # identity before it boots, so a first hit lands on the dashboard. Local
     # only, and the account exists nowhere but this gateway's profile store.
+    # The two services a school connects through. Each is a separate docker
+    # service on this box; the gateway only ever talks to them by URL.
+    populi_service_url: str = "http://172.17.0.1:8160"   # gamify-populi
+    nyu_service_url: str = "http://172.17.0.1:8091"      # pac student-life platform
+
     demo_email: str = "demo@langly.local"
     demo_name: str = "Demo"
 

@@ -21,6 +21,8 @@ import json
 import logging
 import time
 from contextlib import asynccontextmanager
+
+import httpx
 from typing import Any
 
 from fastapi import Body, FastAPI, Request, Response
@@ -28,7 +30,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from app import auth, llm, local_backend
+from app import auth, llm, local_backend, school_select
 from app.config import settings
 from app.tutor_graph import run_tutor
 
@@ -217,6 +219,58 @@ async def client_runtime_config() -> Response:
         media_type="application/javascript",
         headers={"Cache-Control": "no-store"},
     )
+
+
+# ---------------------------------------------------------------------------
+# /select-school — replaces the vendor's /select-language step
+# ---------------------------------------------------------------------------
+
+@app.get("/select-school", include_in_schema=False)
+async def select_school_page() -> Response:
+    return Response(content=school_select.PAGE, media_type="text/html",
+                    headers={"Cache-Control": "no-store"})
+
+
+@app.get("/v1/lms/providers", tags=["ours"])
+async def lms_providers() -> dict[str, Any]:
+    """School systems we support, each probed so the picker tells the truth."""
+    return {"providers": await school_select.provider_status()}
+
+
+@app.post("/v1/lms/{provider_id}/connect", tags=["ours"])
+async def lms_connect(provider_id: str, body: dict = Body(...)) -> Any:
+    """Hand a connect to the provider's own service.
+
+    The gateway forwards and does not persist: credentials pass through this
+    process in one request body and are never written down here either.
+    """
+    p = school_select.find(provider_id)
+    if not p:
+        return JSONResponse(status_code=404, content={"detail": f"unknown school system {provider_id!r}"})
+    if not p["connect_path"]:
+        return JSONResponse(status_code=501,
+                            content={"detail": f"{p['label']} is not wired for connect yet"})
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(30.0, connect=5.0)) as c:
+            r = await c.post(p["service"] + p["connect_path"], json=body)
+        return JSONResponse(status_code=r.status_code, content=r.json())
+    except Exception as e:
+        log.warning("connect to %s failed: %s", provider_id, type(e).__name__)
+        return JSONResponse(status_code=502,
+                            content={"detail": f"could not reach {p['label']}"})
+
+
+@app.get("/v1/lms/{provider_id}/connect/{job_id}", tags=["ours"])
+async def lms_connect_status(provider_id: str, job_id: str) -> Any:
+    p = school_select.find(provider_id)
+    if not p or not p["connect_path"]:
+        return JSONResponse(status_code=404, content={"detail": "unknown school system"})
+    try:
+        async with httpx.AsyncClient(timeout=httpx.Timeout(15.0, connect=5.0)) as c:
+            r = await c.get(f"{p['service']}{p['connect_path']}/{job_id}")
+        return JSONResponse(status_code=r.status_code, content=r.json())
+    except Exception:
+        return JSONResponse(status_code=502, content={"detail": f"could not reach {p['label']}"})
 
 
 # ---------------------------------------------------------------------------
