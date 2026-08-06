@@ -196,7 +196,15 @@ async function poll(pid,job){
   for(let i=0;i<60;i++){
     await new Promise(r=>setTimeout(r,2000));
     const d=await (await fetch('/v1/lms/'+pid+'/connect/'+job)).json();
-    if(d.state==='connected'){ $('note').innerHTML='Connected. <b>'+d.course_count+'</b> courses found.'; return; }
+    if(d.state==='connected'){
+      // Bind the school to this session, then hand off to the adventure map,
+      // which is where the vendor's flow goes after its own setup step.
+      $('note').innerHTML='Connected. <b>'+(d.courses_persisted||d.course_count)+'</b> courses. Loading your map…';
+      await fetch('/v1/lms/session',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({provider:pid,student_email:d.student_email})});
+      window.location.href='/';
+      return;
+    }
     if(d.state==='connected_empty'){ $('note').innerHTML='Signed in, but no current courses this term.'; return; }
     if(d.state==='failed'||d.state==='mfa_required'){
       $('note').className='note err'; $('note').textContent=d.error||d.state; $('go').disabled=false; return; }

@@ -419,6 +419,42 @@ async def set_attributes(request: Request, body: dict = Body(default={})) -> Any
     )
 
 
+class LmsSession(BaseModel):
+    provider: str
+    student_email: str
+
+
+@app.post("/v1/lms/session", tags=["ours"])
+async def lms_session(req: LmsSession) -> dict[str, Any]:
+    """Record which school the demo student connected to.
+
+    The client's content calls carry no LMS identity, so the gateway has to
+    hold the binding: which provider, and which student on it. Stored on the
+    local profile, so it survives a reload like any other session fact.
+    """
+    profile = local_backend.upsert(
+        settings.demo_email, lms_provider=req.provider, lms_student_email=req.student_email
+    )
+    return {"provider": profile.get("lms_provider"), "student_email": profile.get("lms_student_email")}
+
+
+async def _map_upstream(path: str) -> Any:
+    """Serve the client's content calls from the connected school's service."""
+    profile = local_backend.get(settings.demo_email) or {}
+    provider_id, email = profile.get("lms_provider"), profile.get("lms_student_email")
+    if not provider_id or not email:
+        # Not connected yet. Empty is the honest answer; the client should send
+        # the student to /select-school rather than render a phantom course.
+        return None
+    p = school_select.find(provider_id)
+    if not p:
+        return None
+    async with httpx.AsyncClient(timeout=httpx.Timeout(20.0, connect=5.0)) as c:
+        r = await c.get(f"{p['service']}{path}", params={"student_email": email})
+    r.raise_for_status()
+    return r.json()
+
+
 # --- content: valid empty shapes, never the vendor's data -------------------
 # The client cannot paint without these three. We answer with structurally
 # valid EMPTY responses so the UI boots honestly: no curriculum is served
@@ -430,8 +466,23 @@ async def content_translations(lcid: str = "en") -> dict[str, Any]:
 
 
 @app.get("/v2/content/api/v4/seasons", tags=["client"])
-async def content_seasons(lcid: str = "en") -> list[Any]:
-    return []
+async def content_seasons(lcid: str = "en") -> Any:
+    """The season list, built from the connected school's real courses."""
+    data = await _map_upstream("/api/game/seasons")
+    return data if data is not None else []
+
+
+@app.get("/v2/content/api/v4/seasons/{season_id}", tags=["client"])
+async def content_season_detail(season_id: str, lcid: str = "en") -> Any:
+    """One course as episodes -> chapters -> scenes."""
+    if not season_id.isdigit():
+        # The client asks for seasons/undefined when the list came back empty.
+        # Answering 404 with a reason beats a 500 from a downstream lookup.
+        return JSONResponse(status_code=404, content={"detail": "no season selected"})
+    data = await _map_upstream(f"/api/game/seasons/{season_id}")
+    if data is None:
+        return JSONResponse(status_code=409, content={"detail": "no school connected"})
+    return data
 
 
 @app.get("/v2/user/progress/last", tags=["client"])
