@@ -187,7 +187,7 @@ async def autologin_script() -> Response:
 
 
 @app.get("/config.js", include_in_schema=False)
-async def client_runtime_config() -> Response:
+async def client_runtime_config(request: Request) -> Response:
     """The recovered client's runtime config, rendered locally.
 
     Served from here rather than baked into the web image so it always carries
@@ -196,23 +196,49 @@ async def client_runtime_config() -> Response:
     credential that shipped in the original file is gone: the app talks to this
     gateway on the same origin and to nothing else.
     """
+    # The picker's options: the connected school's courses, if any.
+    courses: list[dict[str, str]] = []
+    names: dict[str, str] = {}
+    try:
+        seasons = await _map_upstream("/api/game/seasons")
+        for s in seasons or []:
+            code = str(s.get("id"))
+            label = s.get("description") or s.get("name") or code
+            courses.append({"code": code, "name": label})
+            names[code] = label
+    except Exception as e:
+        # A picker that falls back to languages beats a config.js that 500s.
+        log.warning("could not load courses for the picker: %s", type(e).__name__)
+
+    # These MUST be absolute. app/reducers/socket/socket.js does
+    #   new URL(ACCOUNTS_API_URL)
+    # to build the websocket URL, and new URL("/v2") throws "Invalid URL" --
+    # which is the TypeError the client's error boundary was catching. Computing
+    # them from window.location.origin at runtime keeps them absolute AND
+    # correct behind any port or proxy, which a baked-in host cannot be.
     body = (
         "window.__APP_CONFIG__ = {\n"
         '  VITE_NODE_ENV: "local",\n'
-        '  VITE_URL_FRONTEND: "",\n'
-        '  VITE_API_ACCOUNTS: "/v2",\n'
-        '  VITE_API_CONTENT: "/v2/content",\n'
+        "  VITE_URL_FRONTEND: window.location.origin,\n"
+        '  VITE_API_ACCOUNTS: window.location.origin + "/v2",\n'
+        '  VITE_API_CONTENT: window.location.origin + "/v2/content",\n'
         '  VITE_SPEECH_KEY: "",\n'
         '  VITE_SPEECH_REGION: "",\n'
         '  VITE_SENTRY_DSN: "",\n'
         "  VITE_SENTRY_TRACES_SAMPLE_RATE: 0,\n"
         '  VITE_GA_MEASUREMENT_ID: "",\n'
-        '  VITE_KEYCLOAK_BASE_URL: "/v2",\n'
+        '  VITE_KEYCLOAK_BASE_URL: window.location.origin + "/v2",\n'
         '  VITE_KEYCLOAK_REALM: "langly-local",\n'
         '  VITE_KEYCLOAK_CLIENT_ID: "langly-local",\n'
         f'  VITE_KEYCLOAK_PUBLIC_KEY: "{auth.public_key_b64()}",\n'
         '  VITE_FREE_CHAPTER_IDS: "",\n'
         "};\n"
+        # The setup picker is hard-coded to six languages in their bundle. It is
+        # patched (web/patch_bundle.py) to read these instead, so the list is
+        # the student's real courses. Empty means not connected yet, and the
+        # patch falls back to the original languages so the screen still works.
+        + f"window.__LANGLY_COURSES__ = {json.dumps(courses)};\n"
+        + f"window.__LANGLY_COURSE_NAMES__ = {json.dumps(names)};\n"
     )
     return Response(
         content=body,
