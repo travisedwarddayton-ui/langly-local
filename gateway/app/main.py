@@ -17,6 +17,7 @@ explicit message rather than being proxied onward.
 
 from __future__ import annotations
 
+import json
 import logging
 import time
 from contextlib import asynccontextmanager
@@ -27,7 +28,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
-from app import auth, llm
+from app import auth, llm, local_backend
 from app.config import settings
 from app.tutor_graph import run_tutor
 
@@ -137,6 +138,52 @@ async def public_key() -> dict[str, str]:
     return {"algorithm": "RS256", "public_key": auth.public_key_b64()}
 
 
+@app.get("/autologin.js", include_in_schema=False)
+async def autologin_script() -> Response:
+    """Seed the client with a session before it boots, so there is no sign-in.
+
+    The client keeps its auth slice in redux-persist under ``persist:root`` and
+    decides on first render whether to show the app or bounce to /login. Rather
+    than patching the vendor's bundle, we write a valid local session into that
+    store before the bundle executes. The app then rehydrates already signed in
+    and routes straight to the dashboard.
+
+    The identity is minted here, not baked into the web image, so the whole
+    decision lives in one place and changing it is an env var, not a rebuild.
+    Existing sessions are left alone, so this is idempotent across reloads.
+    """
+    issued = local_backend.issue_for(settings.demo_email, settings.demo_name)
+    body = """(function () {
+  try {
+    var raw = localStorage.getItem('persist:root');
+    var root = raw ? JSON.parse(raw) : {};
+    var auth = {};
+    try { auth = root.auth ? JSON.parse(root.auth) : {}; } catch (e) {}
+    if (auth && auth.access_token) return;           // already has a session
+    root.auth = JSON.stringify({
+      access_token: %(access)s,
+      refresh_token: %(refresh)s,
+      tempOtp: null, tempEmail: null, isVerifyToken: true
+    });
+    // The client parks a paywall in front of anyone it thinks has not seen it.
+    root.subsStorage = JSON.stringify({ isSawPopupSubs: true, targetPlan: null });
+    root._persist = JSON.stringify({ version: -1, rehydrated: true });
+    localStorage.setItem('persist:root', JSON.stringify(root));
+  } catch (e) {
+    console.warn('langly-local: could not seed session', e);
+  }
+})();
+""" % {
+        "access": json.dumps(issued["access_token"]),
+        "refresh": json.dumps(issued["refresh_token"]),
+    }
+    return Response(
+        content=body,
+        media_type="application/javascript",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
 @app.get("/config.js", include_in_schema=False)
 async def client_runtime_config() -> Response:
     """The recovered client's runtime config, rendered locally.
@@ -227,32 +274,128 @@ async def client_chatai(body: dict = Body(...)) -> Any:
     }
 
 
+# --- the client's OIDC chain -----------------------------------------------
+# The client builds its auth base as
+#   {KEYCLOAK_BASE_URL}/auth/realms/{realm}/protocol/openid-connect
+# so these paths are matched on any realm rather than one hard-coded name.
+
+_OIDC = "/v2/auth/realms/{realm}/protocol/openid-connect"
+
+
+def _bearer(request: Request) -> str:
+    presented = request.headers.get("authorization", "")
+    return presented[7:] if presented.startswith("Bearer ") else ""
+
+
+@app.post(_OIDC + "/token", tags=["client"])
+async def oidc_token(realm: str, request: Request) -> Any:
+    """Password and refresh grants, in the OAuth2 form the client posts."""
+    form = await request.form()
+    grant = form.get("grant_type")
+
+    if grant == "refresh_token":
+        claims = auth.verify(str(form.get("refresh_token", "")))
+        if not claims:
+            return JSONResponse(
+                status_code=401, content={"error": "invalid_grant"}
+            )
+        return local_backend.issue_for(claims["email"], claims.get("name", ""))
+
+    if grant == "password":
+        email = str(form.get("username", "")).strip()
+        if "@" not in email:
+            return JSONResponse(
+                status_code=400,
+                content={
+                    "error": "invalid_request",
+                    "error_description": "sign in with an email address",
+                },
+            )
+        return local_backend.issue_for(email)
+
+    return JSONResponse(
+        status_code=400,
+        content={"error": "unsupported_grant_type", "grant_type": grant},
+    )
+
+
+@app.get(_OIDC + "/userinfo", tags=["client"])
+async def oidc_userinfo(realm: str, request: Request) -> Any:
+    profile = local_backend.profile_for_token(_bearer(request))
+    if not profile:
+        return JSONResponse(status_code=401, content={"error": "invalid token"})
+    return profile
+
+
+@app.post(_OIDC + "/logout", tags=["client"])
+async def oidc_logout(realm: str) -> Response:
+    # Tokens are stateless and short lived; the client drops them on its side.
+    return Response(status_code=204)
+
+
 class LoginRequest(BaseModel):
     email: str
     name: str = ""
-    roles: list[str] = Field(default_factory=list)
 
 
 @app.post("/v2/token", tags=["client"])
 async def token(req: LoginRequest) -> dict[str, Any]:
-    """Mint a local RS256 token. Local only; no upstream honours it."""
-    issued = auth.issue(req.email, req.name, req.roles)
-    issued.pop("claims", None)
-    return issued
+    """Mint a local token from JSON, for our own use outside the client."""
+    return local_backend.issue_for(req.email, req.name)
 
 
 @app.get("/v2/userinfo", tags=["client"])
 async def userinfo(request: Request) -> Any:
-    presented = request.headers.get("authorization", "")
-    claims = auth.verify(presented[7:]) if presented.startswith("Bearer ") else None
-    if not claims:
+    profile = local_backend.profile_for_token(_bearer(request))
+    if not profile:
         return JSONResponse(status_code=401, content={"error": "invalid token"})
-    return {
-        "sub": claims["sub"],
-        "email": claims["email"],
-        "email_verified": True,
-        "name": claims.get("name", ""),
-    }
+    return profile
+
+
+@app.patch("/v2/user/attributes", tags=["client"])
+async def set_attributes(request: Request, body: dict = Body(default={})) -> Any:
+    """The client writes interface language and settings here."""
+    profile = local_backend.profile_for_token(_bearer(request))
+    if not profile:
+        return JSONResponse(status_code=401, content={"error": "invalid token"})
+    return local_backend.upsert(
+        profile["email"],
+        language=body.get("language") or body.get("lcid"),
+        name=body.get("name"),
+    )
+
+
+# --- content: valid empty shapes, never the vendor's data -------------------
+# The client cannot paint without these three. We answer with structurally
+# valid EMPTY responses so the UI boots honestly: no curriculum is served
+# locally, and none is fetched from the vendor. The tutor is the live part.
+
+@app.get("/v2/content/api/v1/translations", tags=["client"])
+async def content_translations(lcid: str = "en") -> dict[str, Any]:
+    return {}
+
+
+@app.get("/v2/content/api/v4/seasons", tags=["client"])
+async def content_seasons(lcid: str = "en") -> list[Any]:
+    return []
+
+
+@app.get("/v2/user/progress/last", tags=["client"])
+async def progress_last() -> dict[str, Any]:
+    return {}
+
+
+@app.get("/v2/user/progress", tags=["client"])
+async def progress() -> list[Any]:
+    return []
+
+
+@app.get("/v2/user/statistic", tags=["client"])
+async def user_statistic(request: Request) -> Any:
+    profile = local_backend.profile_for_token(_bearer(request))
+    if not profile:
+        return JSONResponse(status_code=401, content={"error": "invalid token"})
+    return {**profile, "streak": 0, "words": 0, "minutes": 0}
 
 
 @app.api_route(

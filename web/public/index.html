@@ -138,8 +138,12 @@
       }
     })();
   </script>
-
+
+
   <script src="/config.js"></script>
+  <!-- langly-local: seeds a local session before the bundle runs, so a
+       first hit lands on the dashboard instead of the sign-in page. -->
+  <script src="/autologin.js"></script>
 </body>
 
 </html>

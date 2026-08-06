@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     # The client gates its routes on an RS256 JWT. We mint our own with a
     # keypair generated at first boot; the vendor's shipped public key is not
     # used. Tokens are local-only and grant access to nothing but this gateway.
+    # There is no sign-in step: the client is seeded with a session for this
+    # identity before it boots, so a first hit lands on the dashboard. Local
+    # only, and the account exists nowhere but this gateway's profile store.
+    demo_email: str = "demo@langly.local"
+    demo_name: str = "Demo"
+
     jwt_issuer: str = "langly-local"
     jwt_ttl_seconds: int = 60 * 60 * 12
     keys_dir: str = "/data/keys"
