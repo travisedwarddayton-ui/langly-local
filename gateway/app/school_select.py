@@ -121,11 +121,11 @@ PAGE = """<!doctype html>
     </div>
     <fieldset id="populi-fields" hidden>
       <div class="row"><label for="school">School code</label>
-        <input id="school" placeholder="gme" autocomplete="off"></div>
+        <input id="school" placeholder="e.g. gme" autocomplete="off" required></div>
       <div class="row"><label for="username">Username</label>
-        <input id="username" autocomplete="username"></div>
+        <input id="username" autocomplete="username" required></div>
       <div class="row"><label for="password">Password</label>
-        <input id="password" type="password" autocomplete="current-password"></div>
+        <input id="password" type="password" autocomplete="current-password" required></div>
     </fieldset>
     <button id="go" type="submit" disabled>Connect my school</button>
     <p class="note" id="note"></p>
@@ -133,6 +133,19 @@ PAGE = """<!doctype html>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+function explain(d,status){
+  if(!d) return 'Connect failed ('+status+')';
+  const x=d.detail!==undefined?d.detail:d.error;
+  if(typeof x==='string') return x;
+  if(Array.isArray(x)){                       // 422: array of pydantic errors
+    return x.map(e=>{
+      const field=Array.isArray(e.loc)?e.loc[e.loc.length-1]:'';
+      return (field?field+': ':'')+(e.msg||'invalid');
+    }).join('; ');
+  }
+  if(x&&typeof x==='object') return x.msg||JSON.stringify(x);
+  return 'Connect failed ('+status+')';
+}
 let providers=[];
 
 function paint(){
@@ -162,12 +175,18 @@ $('provider').addEventListener('change',paint);
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const p=providers.find(x=>x.id===$('provider').value);
+  const missing=['school','username','password'].filter(f=>!$(f).value.trim());
+  if(missing.length){
+    $('note').className='note err';
+    $('note').textContent='Fill in '+missing.join(', ')+' first.';
+    $(missing[0]).focus(); return;
+  }
   $('go').disabled=true; $('note').className='note'; $('note').textContent='Connecting…';
   try{
     const r=await fetch('/v1/lms/'+p.id+'/connect',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({school:$('school').value.trim(),username:$('username').value,password:$('password').value})});
     const d=await r.json();
-    if(!r.ok){ throw new Error(d.detail||d.error||('connect failed ('+r.status+')')); }
+    if(!r.ok){ throw new Error(explain(d,r.status)); }
     $('note').innerHTML='Connecting to <b>'+d.school+'</b>… job <b>'+d.job_id+'</b>';
     poll(p.id,d.job_id);
   }catch(err){ $('note').className='note err'; $('note').textContent=err.message; $('go').disabled=false; }
