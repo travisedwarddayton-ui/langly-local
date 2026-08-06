@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/svg+xml" href="/assets/langly_fav-D2BioexK.svg" />
+  <meta name="theme-color" content="#3b2a7a">
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="google" content="notranslate">
+  <meta http-equiv="Content-Language" content="en">
+  <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
+  <meta name="translator" content="none">
+
+  <title>langly web app</title>
+
+  <style>
+    #preloader {
+      &:after {
+        content: "";
+        display: block;
+        position: fixed;
+        top: calc(50% + 4px);
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 25rem;
+        height: 5rem;
+        border-right-color: transparent;
+        background: var(--logo-url);
+        z-index: 999;
+        background-repeat: no-repeat;
+        background-size: 30dvh;
+        background-position: center;
+        background-color: #fff;
+        width: 100vw;
+        height: 100vh;
+
+      }
+    }
+
+    #preloader.preloader-hide {
+      opacity: 0;
+      pointer-events: none;
+      display: none;
+    }
+  </style>
+
+  <script type="module" crossorigin src="/assets/index-B0Ox7JFX.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-Bz9UQoH6.css">
+</head>
+
+<body>
+
+  <body>
+    <div id="preloader" style="--logo-url: url('/icons/langly_app.svg');"></div>
+    <div id="root"></div>
+
+  </body>
+
+
+  <script>
+    const NAMESPACE = '__APP_LOADING__';
+
+    (function () {
+      const initial = {
+        isLoading: true
+      }
+
+      let observerActive = true
+
+      function onStateChange(state) {
+        if (!observerActive) return
+        if (!state.isLoading) {
+          checkPreloader()
+        }
+      }
+
+      window[NAMESPACE] = createStateProxy(initial, onStateChange)
+
+      function createStateProxy(obj, callback) {
+        return new Proxy(obj, {
+          set(target, prop, value) {
+            if (target[prop] === value) return true
+            target[prop] = value
+            callback(target)
+            return true
+          }
+        })
+      }
+
+      function hidePreloader(delay = 200) {
+        observerActive = false
+        const preloader = document.getElementById('preloader')
+        if (!preloader) return
+
+        setTimeout(() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              preloader.classList.add('preloader-hide')
+              const onTransitionEnd = () => {
+                preloader.remove()
+                preloader.removeEventListener('transitionend', onTransitionEnd)
+              }
+              preloader.addEventListener('transitionend', onTransitionEnd)
+
+              setTimeout(onTransitionEnd, 200)
+            })
+          })
+        }, delay)
+      }
+
+
+      function checkPreloader() {
+        const root = document.getElementById('root')
+        const loader = root?.querySelector('#loader')
+        if (window[NAMESPACE]?.isLoading === false) {
+          hidePreloader()
+        }
+      }
+
+      const root = document.getElementById('root')
+      const observer = new MutationObserver(() => {
+        checkPreloader()
+      })
+      if (root) {
+        observer.observe(root, { childList: true, subtree: true })
+      }
+
+      const MAX_TIMEOUT_MS = 5 * 60 * 1000
+      const fallbackTimer = setTimeout(() => {
+        if (observerActive) hidePreloader()
+      }, MAX_TIMEOUT_MS)
+
+      const originalHide = hidePreloader
+      hidePreloader = function (delay) {
+        clearTimeout(fallbackTimer)
+        originalHide(delay)
+      }
+    })();
+  </script>
+
+  <script src="/config.js"></script>
+</body>
+
+</html>

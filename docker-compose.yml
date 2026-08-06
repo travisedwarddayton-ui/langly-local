@@ -1,0 +1,33 @@
+name: langly-local
+
+services:
+  gateway:
+    build: ./gateway
+    restart: unless-stopped
+    ports:
+      # Call the API directly from the host on this port.
+      - "8156:8000"
+    environment:
+      # The single upstream: vLLM on the host's 4090, over the docker bridge.
+      GATEWAY_LLM_BASE_URL: http://172.17.0.1:8000/v1
+      GATEWAY_LLM_MODEL: qwen3-30b
+      GATEWAY_LOG_LEVEL: INFO
+      # generate -> evaluate -> refine, with a hard ceiling on retries.
+      GATEWAY_TUTOR_MAX_REFINEMENTS: "1"
+      GATEWAY_TUTOR_REPLY_TOKEN_BUDGET: "220"
+    volumes:
+      # The local RS256 keypair. Persisted so tokens and the client's
+      # configured public key survive a restart.
+      - gateway-keys:/data/keys
+
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_started
+    ports:
+      - "8155:8080"
+
+volumes:
+  gateway-keys:
