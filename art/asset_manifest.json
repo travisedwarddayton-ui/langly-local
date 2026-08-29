@@ -1,0 +1,546 @@
+[
+ {
+  "file": "Irene_thoughtful-DXhxrGeu.webp",
+  "stem": "Irene_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.198,
+  "tier": "prop"
+ },
+ {
+  "file": "Isaak_thoughtful-BQ186FEI.webp",
+  "stem": "Isaak_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.237,
+  "tier": "prop"
+ },
+ {
+  "file": "Jason_thoughtful-B3l09nux.webp",
+  "stem": "Jason_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.235,
+  "tier": "character"
+ },
+ {
+  "file": "Julia_happy-nOHlAY-t.webp",
+  "stem": "Julia_happy-nOHlAY",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.203,
+  "tier": "character"
+ },
+ {
+  "file": "Julia_pleased-D_IMXDKK.webp",
+  "stem": "Julia_pleased",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.198,
+  "tier": "character"
+ },
+ {
+  "file": "Julia_thoughtful-CEzca--F.webp",
+  "stem": "Julia_thoughtful-CEzca-",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.196,
+  "tier": "character"
+ },
+ {
+  "file": "Langly_calm-BwPrs8Nf.webp",
+  "stem": "Langly_calm",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.049,
+  "tier": "character"
+ },
+ {
+  "file": "Langly_pleased-fc-8oAfk.webp",
+  "stem": "Langly_pleased-fc",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.05,
+  "tier": "character"
+ },
+ {
+  "file": "Langly_sleeping-B4Bppa9I.webp",
+  "stem": "Langly_sleeping",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.051,
+  "tier": "character"
+ },
+ {
+  "file": "Langly_teach-C6BpS7X7.webp",
+  "stem": "Langly_teach",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.047,
+  "tier": "character"
+ },
+ {
+  "file": "Langly_teach_small-BepcUwDd.webp",
+  "stem": "Langly_teach_small",
+  "w": 544,
+  "h": 564,
+  "alpha": 0.426,
+  "tier": "character"
+ },
+ {
+  "file": "Langly_thoughtful-Bqx9ZWxM.webp",
+  "stem": "Langly_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.044,
+  "tier": "character"
+ },
+ {
+  "file": "Richard_thoughtful-BdoV2Tee.webp",
+  "stem": "Richard_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.255,
+  "tier": "character"
+ },
+ {
+  "file": "Rose_calm-DLFSFiwq.webp",
+  "stem": "Rose_calm",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.253,
+  "tier": "character"
+ },
+ {
+  "file": "Rose_happy-yGG_5bH3.webp",
+  "stem": "Rose_happy",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.257,
+  "tier": "character"
+ },
+ {
+  "file": "Rose_pleased-Cj1Ojzgy.webp",
+  "stem": "Rose_pleased",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.256,
+  "tier": "character"
+ },
+ {
+  "file": "Rose_thoughtful-DgNxKD3o.webp",
+  "stem": "Rose_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.243,
+  "tier": "character"
+ },
+ {
+  "file": "Steven_calm-AUOaQrqc.webp",
+  "stem": "Steven_calm",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.262,
+  "tier": "character"
+ },
+ {
+  "file": "Steven_happy-BF8fex0T.webp",
+  "stem": "Steven_happy",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.244,
+  "tier": "character"
+ },
+ {
+  "file": "Steven_pleased-B2mHdcmx.webp",
+  "stem": "Steven_pleased",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.25,
+  "tier": "character"
+ },
+ {
+  "file": "Steven_thoughtful-BJ5IpHpm.webp",
+  "stem": "Steven_thoughtful",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.24,
+  "tier": "character"
+ },
+ {
+  "file": "Steven_worry-D8YtKybp.webp",
+  "stem": "Steven_worry",
+  "w": 1320,
+  "h": 2120,
+  "alpha": 0.242,
+  "tier": "character"
+ },
+ {
+  "file": "adv_cloud_1-DI6k5Jfv.webp",
+  "stem": "adv_cloud_1",
+  "w": 600,
+  "h": 361,
+  "alpha": 0.704,
+  "tier": "decor"
+ },
+ {
+  "file": "adv_cloud_2-BYGP45dh.webp",
+  "stem": "adv_cloud_2",
+  "w": 600,
+  "h": 334,
+  "alpha": 0.612,
+  "tier": "decor"
+ },
+ {
+  "file": "adv_julia-DOiUZMbY.webp",
+  "stem": "adv_julia",
+  "w": 400,
+  "h": 733,
+  "alpha": 0.63,
+  "tier": "decor"
+ },
+ {
+  "file": "adv_langly-D40Arag3.webp",
+  "stem": "adv_langly",
+  "w": 400,
+  "h": 511,
+  "alpha": 0.463,
+  "tier": "decor"
+ },
+ {
+  "file": "adv_oxford-IvtpGL24.webp",
+  "stem": "adv_oxford",
+  "w": 600,
+  "h": 386,
+  "alpha": 0.191,
+  "tier": "decor"
+ },
+ {
+  "file": "book-D4xa8DpJ.webp",
+  "stem": "book",
+  "w": 2529,
+  "h": 1725,
+  "alpha": 0.941,
+  "tier": "scene_bg"
+ },
+ {
+  "file": "bubbles-1-CP_AOZC_.webp",
+  "stem": "bubbles-1",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.0,
+  "tier": "map_tile"
+ },
+ {
+  "file": "card_1-DQiJmvh0.webp",
+  "stem": "card_1",
+  "w": 342,
+  "h": 402,
+  "alpha": 1.0,
+  "tier": "drop_lang_card"
+ },
+ {
+  "file": "card_2-D8EnO_4-.webp",
+  "stem": "card_2-D8EnO_4",
+  "w": 342,
+  "h": 402,
+  "alpha": 1.0,
+  "tier": "prop"
+ },
+ {
+  "file": "card_3-dzq5gYkK.webp",
+  "stem": "card_3",
+  "w": 342,
+  "h": 402,
+  "alpha": 1.0,
+  "tier": "drop_lang_card"
+ },
+ {
+  "file": "city-Bo5-jmIj.webp",
+  "stem": "city-Bo5",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.212,
+  "tier": "map_tile"
+ },
+ {
+  "file": "clouds-Cn0TTM5t.webp",
+  "stem": "clouds",
+  "w": 1868,
+  "h": 715,
+  "alpha": 0.308,
+  "tier": "decor"
+ },
+ {
+  "file": "en-D81Qiwsv.webp",
+  "stem": "en",
+  "w": 665,
+  "h": 444,
+  "alpha": 0.994,
+  "tier": "drop_flag"
+ },
+ {
+  "file": "episode_point-DlrhgRxF.webp",
+  "stem": "episode_point",
+  "w": 400,
+  "h": 112,
+  "alpha": 0.637,
+  "tier": "ui_chrome"
+ },
+ {
+  "file": "es_ES-DCPU9xzU.webp",
+  "stem": "es_ES",
+  "w": 665,
+  "h": 444,
+  "alpha": 0.993,
+  "tier": "drop_flag"
+ },
+ {
+  "file": "exam-point-DFook1tj.webp",
+  "stem": "exam-point",
+  "w": 400,
+  "h": 112,
+  "alpha": 0.628,
+  "tier": "ui_chrome"
+ },
+ {
+  "file": "figure-BnVSV9xi.webp",
+  "stem": "figure",
+  "w": 308,
+  "h": 320,
+  "alpha": 0.0,
+  "tier": "ui_chrome"
+ },
+ {
+  "file": "final_test_bg-BkWbwCEv.webp",
+  "stem": "final_test_bg",
+  "w": 3842,
+  "h": 2162,
+  "alpha": 0.998,
+  "tier": "scene_bg"
+ },
+ {
+  "file": "fish-1-Cae50aOd.webp",
+  "stem": "fish-1",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.01,
+  "tier": "map_tile"
+ },
+ {
+  "file": "fish-2-CmzqQXVJ.webp",
+  "stem": "fish-2",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.005,
+  "tier": "map_tile"
+ },
+ {
+  "file": "fish-3-DAs5m5c-.webp",
+  "stem": "fish-3-DAs5m5c",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.011,
+  "tier": "map_tile"
+ },
+ {
+  "file": "game_bg-BNqtcKPG.webp",
+  "stem": "game_bg",
+  "w": 1600,
+  "h": 900,
+  "alpha": 1.0,
+  "tier": "scene_bg"
+ },
+ {
+  "file": "grammar-DIq2T-Lo.webp",
+  "stem": "grammar-DIq2T",
+  "w": 80,
+  "h": 80,
+  "alpha": 0.412,
+  "tier": "prop"
+ },
+ {
+  "file": "house-BVndNaSM.webp",
+  "stem": "house",
+  "w": 1365,
+  "h": 1821,
+  "alpha": 1.0,
+  "tier": "prop"
+ },
+ {
+  "file": "house-CDfd0g9u.webp",
+  "stem": "house",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.123,
+  "tier": "map_tile"
+ },
+ {
+  "file": "info-DvNtg7eK.webp",
+  "stem": "info",
+  "w": 202,
+  "h": 162,
+  "alpha": 0.433,
+  "tier": "prop"
+ },
+ {
+  "file": "island-ClUJFTw2.webp",
+  "stem": "island",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.115,
+  "tier": "map_tile"
+ },
+ {
+  "file": "kitchen_bg-Dsl8GUNG.webp",
+  "stem": "kitchen_bg",
+  "w": 1920,
+  "h": 1080,
+  "alpha": 1.0,
+  "tier": "scene_bg"
+ },
+ {
+  "file": "laboratory-CQHYgi5V.webp",
+  "stem": "laboratory",
+  "w": 3072,
+  "h": 4098,
+  "alpha": 1.0,
+  "tier": "scene_bg"
+ },
+ {
+  "file": "langly-stamp-frxRlmEN.webp",
+  "stem": "langly-stamp",
+  "w": 240,
+  "h": 238,
+  "alpha": 0.26,
+  "tier": "prop"
+ },
+ {
+  "file": "langly_congrad_final_quiz-CLYiSGIl.webp",
+  "stem": "langly_congrad_final_quiz",
+  "w": 2640,
+  "h": 4240,
+  "alpha": 0.071,
+  "tier": "character"
+ },
+ {
+  "file": "langly_error-CPTaozIl.webp",
+  "stem": "langly_error",
+  "w": 1104,
+  "h": 1086,
+  "alpha": 0.235,
+  "tier": "character"
+ },
+ {
+  "file": "listening-BAguaJoS.webp",
+  "stem": "listening",
+  "w": 80,
+  "h": 80,
+  "alpha": 0.332,
+  "tier": "prop"
+ },
+ {
+  "file": "oxford_exam-Ds4eId2Y.webp",
+  "stem": "oxford_exam",
+  "w": 600,
+  "h": 386,
+  "alpha": 0.217,
+  "tier": "prop"
+ },
+ {
+  "file": "plane-BD09gtK9.webp",
+  "stem": "plane",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.073,
+  "tier": "map_tile"
+ },
+ {
+  "file": "pt_BR-BwBuen1C.webp",
+  "stem": "pt_BR",
+  "w": 666,
+  "h": 444,
+  "alpha": 1.0,
+  "tier": "drop_flag"
+ },
+ {
+  "file": "reading-DxSrgCXl.webp",
+  "stem": "reading",
+  "w": 80,
+  "h": 80,
+  "alpha": 0.513,
+  "tier": "prop"
+ },
+ {
+  "file": "screw-CVaD0rlI.webp",
+  "stem": "screw",
+  "w": 256,
+  "h": 348,
+  "alpha": 0.194,
+  "tier": "ui_chrome"
+ },
+ {
+  "file": "speaking-SiGuH7Sb.webp",
+  "stem": "speaking",
+  "w": 80,
+  "h": 80,
+  "alpha": 0.34,
+  "tier": "prop"
+ },
+ {
+  "file": "spinner-B8zYeoKF.webp",
+  "stem": "spinner",
+  "w": 218,
+  "h": 218,
+  "alpha": 0.059,
+  "tier": "ui_chrome"
+ },
+ {
+  "file": "stopper-CTJHxI_m.webp",
+  "stem": "stopper",
+  "w": 732,
+  "h": 660,
+  "alpha": 0.96,
+  "tier": "ui_chrome"
+ },
+ {
+  "file": "tablet_tip-Dmlxl0_F.webp",
+  "stem": "tablet_tip",
+  "w": 250,
+  "h": 164,
+  "alpha": 0.629,
+  "tier": "prop"
+ },
+ {
+  "file": "town-DqJAq-Tg.webp",
+  "stem": "town-DqJAq",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.187,
+  "tier": "map_tile"
+ },
+ {
+  "file": "vocabulary-XaW9p0Zl.webp",
+  "stem": "vocabulary",
+  "w": 80,
+  "h": 80,
+  "alpha": 0.382,
+  "tier": "prop"
+ },
+ {
+  "file": "writing-7rCTlIFU.webp",
+  "stem": "writing",
+  "w": 80,
+  "h": 80,
+  "alpha": 0.431,
+  "tier": "prop"
+ },
+ {
+  "file": "yacht-DQjF0mC4.webp",
+  "stem": "yacht",
+  "w": 500,
+  "h": 500,
+  "alpha": 0.075,
+  "tier": "map_tile"
+ }
+]
